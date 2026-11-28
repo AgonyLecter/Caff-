@@ -1258,6 +1258,7 @@ function startDay() {
   st.evDone = 0;
   st.nwx = rollWx(st.day + 1);
   quartiereGiorno(); // nel quartiere succede qualcosa
+  tempoGiorno(); // le vite cambiano, il locale ricorda
   giornaleGiorno(); // ogni tre giorni esce il giornale del caffè
   st.nev = rollEv();
   calStartDay(); // stagioni e feste

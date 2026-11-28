@@ -61,6 +61,10 @@ const NOVITA = [
   {
     id: 'gocce',
     t: 'I ragazzi mi hanno insegnato una cosa: si chiama Gocce. Fanno le foto al caffè, alla pioggia, a loro stessi, e se le mettono a vicenda il cuoricino. Le trovi nel Diario. Mettine uno anche tu, ogni tanto: ci tengono più di quanto dicono.'
+  },
+  {
+    id: 'tempo',
+    t: 'Il tempo passa anche per i tuoi clienti, cara: c’è chi si sposa, chi diventa genitore, chi parte e poi torna. E il locale se lo ricorda: le foto più belle finiscono al muro, e chi si siede sempre allo stesso tavolo un giorno ci trova il suo nome.'
   }
 ];
 

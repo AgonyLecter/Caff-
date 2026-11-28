@@ -991,6 +991,7 @@ function drawTable(sl) {
   g.fillRect(x - 10, y - 11, 20, 2);
   g.fillStyle = th.wt;
   g.fillRect(x - 10, y - 11, 20, 1);
+  drawTarga(sl); // «Il tavolo di...»
   if (st.perks.scacchi && sl === slots[0]) {
     for (let i = 0; i < 4; i++) {
       g.fillStyle = i % 2 ? '#f4f1de' : '#1b1420';
@@ -1883,6 +1884,7 @@ function render() {
   g.clearRect(0, 0, VW, VH);
   g.setTransform(1, 0, 0, 1, -Math.round(camX), 0);
   drawRoom();
+  drawMuro(); // le foto più amate, appese al muro
   drawIncidents();
   const items = [];
   for (let i = 0; i < 14; i++) {
@@ -1907,7 +1909,7 @@ function render() {
   waiters.forEach(w => items.push({ y: w.y + 0.15, f: () => drawPerson(w) }));
   if (managerS) items.push({ y: managerS.y + 0.12, f: () => drawPerson(managerS) });
   if (performer) items.push({ y: performer.y, f: () => drawPerson(performer) });
-  items.push({ y: 141, f: drawCounter });
+  items.push({ y: 141, f: () => (drawCounter(), drawGiornaleBancone()) });
   items.sort((a, b) => a.y - b.y).forEach(o => o.f());
   drawParts();
   lighting();
