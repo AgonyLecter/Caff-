@@ -900,7 +900,8 @@ async function playMini(page, kind, itemId) {
     // vite uniche e regia: un momento alla volta, chi aspetta fa segno, il locale si calma, il testo va avanti col tocco
     await clear();
     await page.evaluate(() => (window.__cafe.regia.off = false));
-    const rg = await page.evaluate(`(() => { const C = window.__cafe, st = C.st; if (rush) endRush(); if (st.ds) st.ds.rushPlan = []; /* durante l'ora di punta nessuno racconta */
+    const rg =
+      await page.evaluate(`(() => { const C = window.__cafe, st = C.st; if (rush) endRush(); if (st.ds) st.ds.rushPlan = []; /* durante l'ora di punta nessuno racconta */
       st.regs.push({ id: 'rc', n: 'Carla', look: C.CH.irene.l, type: 'normale', fav: 'caffe', v: 5, f: 5, tr: [], petR: 1 },
         { id: 'rd', n: 'Dario', look: C.CH.gio.l, type: 'normale', fav: 'caffe', v: 5, f: 5, tr: [], petR: 1 });
       const rc = st.regs.find(r => r.id === 'rc'), rd = st.regs.find(r => r.id === 'rd');
