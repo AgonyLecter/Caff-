@@ -36,7 +36,7 @@ function gzEsci() {
   const cand = [];
   // notizie dal caffè
   (st.news || [])
-    .filter(n => n.d >= dal && GZ_PEZZI[n.k] && n.a !== n.b && nm(n.a) && nm(n.b))
+    .filter(n => n.d >= dal && GZ_PEZZI[n.k] && (n.a !== n.b || GZ_PEZZI[n.k].solo) && nm(n.a) && nm(n.b))
     .forEach(n => {
       const o = { X: nm(n.a), Y: nm(n.b) };
       cand.push({ k: n.k, t: titolo(n.k, o), x: testo(n.k, o), who: [n.a, n.b] });

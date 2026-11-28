@@ -411,6 +411,18 @@ const segS = (x, dove) =>
     : Object.entries(x).forEach(([k, y]) => segS(y, dove + '.' + k));
 Object.entries(SO).forEach(([k, x]) => segS(x, k));
 
+// il tempo che lascia tracce: segnaposti conosciuti
+const TP = vm.runInContext('({ TEMPO_FRASI, TEMPO_TRACCE })', ctx);
+const segT = (x, dove) =>
+  typeof x === 'string'
+    ? (x.match(/\{[^}]*\}/g) || []).forEach(
+        m =>
+          ['{X}', '{Y}', '{X:o}', '{o}', '{L}', '{Ld}', '{B}', '{C}', '{n}'].includes(m) ||
+          bad(`tempo: ${dove}: segnaposto sconosciuto ${m}`)
+      )
+    : Object.entries(x).forEach(([k, y]) => segT(y, dove + '.' + k));
+Object.entries(TP).forEach(([k, x]) => segT(x, k));
+
 // frasi costruite a pezzi (grammatica.js): ogni {pezzo} esiste, e si contano le combinazioni possibili
 const GRAM = vm.runInContext('GRAM', ctx);
 const contaG = {};

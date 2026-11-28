@@ -900,7 +900,7 @@ async function playMini(page, kind, itemId) {
     // vite uniche e regia: un momento alla volta, chi aspetta fa segno, il locale si calma, il testo va avanti col tocco
     await clear();
     await page.evaluate(() => (window.__cafe.regia.off = false));
-    const rg = await page.evaluate(`(() => { const C = window.__cafe, st = C.st;
+    const rg = await page.evaluate(`(() => { const C = window.__cafe, st = C.st; if (rush) endRush(); if (st.ds) st.ds.rushPlan = []; /* durante l'ora di punta nessuno racconta */
       st.regs.push({ id: 'rc', n: 'Carla', look: C.CH.irene.l, type: 'normale', fav: 'caffe', v: 5, f: 5, tr: [], petR: 1 },
         { id: 'rd', n: 'Dario', look: C.CH.gio.l, type: 'normale', fav: 'caffe', v: 5, f: 5, tr: [], petR: 1 });
       const rc = st.regs.find(r => r.id === 'rc'), rd = st.regs.find(r => r.id === 'rd');
@@ -1791,12 +1791,13 @@ async function playMini(page, kind, itemId) {
       for (let i = 0; i < 5; i++) tapIncident(W - 20, 88);
       out.riparte = machTilt === 0 && rushStaff(1) > 0;
       // cocci: chi ci passa sopra ci resta male, toccandoli si raccolgono
+      incid = incid.filter(i => i.k !== 'cocci'); // si parte da un pavimento pulito
       newIncident('cocci', 200, LANE);
       const c = window.__cafe.newCust({ type: 'normale' });
       Object.assign(c, { x: 200, y: LANE, moving: true, mood: 60 });
       incidentTick(0.1);
       out.lamenta = c.mood < 60 && c.hurt;
-      out.raccolti = tapIncident(200, LANE - 3) && !incid.some(i => i.k === 'cocci');
+      out.raccolti = tapIncident(200, LANE - 3) && !incid.some(i => i.k === 'cocci' && Math.abs(i.x - 200) < 1); // altri cocci (caduti a qualcuno) non contano
       // ombrello dimenticato da un habitué: glielo ridai quando torna
       const reg = { id: 'rumb', n: 'Pia', look: window.__cafe.CH.mia.l, type: 'normale', fav: 'caffe', v: 3, f: 3, tr: [], petR: 1 };
       st.regs.push(reg);
@@ -2436,6 +2437,88 @@ async function playMini(page, kind, itemId) {
       delete st.rel['soa|sob'];
       C.people.forEach(p => (p.dead = true));
       C.slots.forEach(sl => sl.seats.forEach(q => Object.assign(q, { occ: null, dirty: false, res: null })));
+    });
+  }
+
+  console.log('Il tempo che lascia tracce');
+  {
+    const tp = await page.evaluate(() => {
+      const C = window.__cafe,
+        st = C.st;
+      mondoOff = false;
+      const mk = (id, n, x) => {
+        const r = Object.assign({ id, n, look: C.CH.irene.l, type: 'normale', fav: 'caffe', v: 35, f: 6, tr: ['romantico'] }, x || {});
+        st.regs.push(r);
+        return r;
+      };
+      const A = mk('tpa', 'Viola'),
+        B = mk('tpb', 'Sergio'),
+        D = mk('tpd', 'Ada T.', { tb: { 1: 20 } });
+      st.rel['tpa|tpb'] = { k: 'fidanzati', lv: 1, d: 1, cd: st.day - 10 };
+      C.rv(st.rel['tpa|tpb']);
+      const out = {};
+      // matrimonio, poi un bambino
+      tempoEvento(tempoOpzioni().find(o => o.k === 'matrimonio' && o.A.id.startsWith('tp')));
+      out.sposati = st.rel['tpa|tpb'].k === 'sposati';
+      st.rel['tpa|tpb'].cd = st.day - 12;
+      tempoEvento(tempoOpzioni().find(o => o.k === 'bebe' && o.A.id.startsWith('tp')));
+      out.bebe = !!st.rel['tpa|tpb'].bebe;
+      // una partenza: chi è via non viene; al ritorno lo racconta
+      tempoEvento({ k: 'partenza', A: D });
+      out.via = tempoPeso(D) === 0;
+      st.day = D.via;
+      const c = C.newCust({ look: D.look, name: D.n, reg: D, type: 'normale' });
+      out.racconta = c.pq || '';
+      c.dead = true;
+      C.queue.splice(C.queue.indexOf(c), 1);
+      // la targhetta sul tavolo di chi ci si siede sempre
+      st.targhe = {};
+      tempoTracce();
+      out.targa = st.targhe[1] === 'tpd';
+      // la foto più amata va al muro
+      st.so = {
+        n: 1,
+        posts: [
+          {
+            id: 1,
+            a: 'tpa',
+            w: [],
+            k: 'selfie',
+            cap: 'Prova',
+            h: '#x',
+            d: st.day,
+            img: 'data:image/png;base64,iVBORw0KGgo=',
+            like: ['a', 'b', 'c'],
+            com: [],
+            sh: [],
+            pl: 0
+          }
+        ]
+      };
+      st.muro = [];
+      tempoTracce();
+      out.muro = st.muro.length === 1 || !muroPosti().length;
+      out.tracce = (st.tracce || []).length;
+      return out;
+    });
+    ok(tp.sposati && tp.bebe, 'le vite cambiano: i fidanzati si sposano, poi arriva un bambino');
+    ok(tp.via && /tornat|ritorno/.test(tp.racconta), `chi parte non viene, e al ritorno lo racconta: «${tp.racconta}»`);
+    ok(tp.targa && tp.muro && tp.tracce >= 5, `il locale ricorda: targhetta sul tavolo, foto al muro, ${tp.tracce} ricordi`);
+    await page.waitForTimeout(300);
+    await page.click('#hud button[data-p="cli"]');
+    await sleep(150);
+    await page.click('#tabs button:has-text("Vite")');
+    await sleep(150);
+    ok(/Il locale ricorda/.test(await page.textContent('#pbody')), 'nel Diario c’è la pagina «Il locale ricorda»');
+    await page.evaluate(() => {
+      closePanel();
+      const st = window.__cafe.st;
+      mondoOff = true;
+      st.regs = st.regs.filter(r => !['tpa', 'tpb', 'tpd'].includes(r.id));
+      delete st.rel['tpa|tpb'];
+      st.muro = [];
+      st.targhe = {};
+      st.so = { n: 0, posts: [] };
     });
   }
 
