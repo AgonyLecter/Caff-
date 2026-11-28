@@ -417,11 +417,26 @@ const segT = (x, dove) =>
   typeof x === 'string'
     ? (x.match(/\{[^}]*\}/g) || []).forEach(
         m =>
-          ['{X}', '{Y}', '{X:o}', '{o}', '{L}', '{Ld}', '{B}', '{C}', '{n}'].includes(m) ||
+          ['{X}', '{Y}', '{X:o}', '{o}', '{L}', '{Ld}', '{B}', '{C}', '{n}', '{G}'].includes(m) ||
           bad(`tempo: ${dove}: segnaposto sconosciuto ${m}`)
       )
     : Object.entries(x).forEach(([k, y]) => segT(y, dove + '.' + k));
 Object.entries(TP).forEach(([k, x]) => segT(x, k));
+
+// club e compagnie: ogni club è una passione di TEMI, con le sue frasi; segnaposti conosciuti
+const CL = vm.runInContext('({ CLUB_TIPI, CLUB_FRASI, TEMI })', ctx);
+Object.entries(CL.CLUB_TIPI).forEach(([k, T]) => {
+  if (!CL.TEMI[k]) bad(`club: ${k} non è un argomento di TEMI`);
+  if (!T.n || !T.sera || !(T.fa || []).length) bad(`club: ${k} incompleto`);
+});
+const segCl = (x, dove) =>
+  typeof x === 'string'
+    ? (x.match(/\{[^}]*\}/g) || []).forEach(
+        m => ['{X}', '{Y}', '{X:o}', '{o}', '{C}', '{G}', '{S}'].includes(m) || bad(`club: ${dove}: segnaposto sconosciuto ${m}`)
+      )
+    : Object.entries(x).forEach(([k, y]) => segCl(y, dove + '.' + k));
+segCl(CL.CLUB_TIPI, 'CLUB_TIPI');
+segCl(CL.CLUB_FRASI, 'CLUB_FRASI');
 
 // frasi costruite a pezzi (grammatica.js): ogni {pezzo} esiste, e si contano le combinazioni possibili
 const GRAM = vm.runInContext('GRAM', ctx);

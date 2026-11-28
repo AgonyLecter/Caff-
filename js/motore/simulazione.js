@@ -648,6 +648,7 @@ function onSit(c) {
   }
   if (c.reg && tramaOnSit(c)) return; // chiamato da una storia nata da sola
   if (c.reg && c.reg.pj && Math.random() < 0.5 && parereScena(c)) return; // ti chiede un parere sul suo progetto
+  if (c.reg && Math.random() < 0.6 && clubChiede(c)) return; // il club vorrebbe fare una serata qui
   if (calOnSit(c)) return; // compleanni e pensierini
   if (c.join) {
     const o = c.join;
@@ -1259,6 +1260,7 @@ function startDay() {
   st.nwx = rollWx(st.day + 1);
   quartiereGiorno(); // nel quartiere succede qualcosa
   tempoGiorno(); // le vite cambiano, il locale ricorda
+  clubGiorno(); // club e compagnie: nascono, crescono, organizzano serate
   giornaleGiorno(); // ogni tre giorni esce il giornale del caffè
   st.nev = rollEv();
   calStartDay(); // stagioni e feste

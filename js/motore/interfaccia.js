@@ -1128,6 +1128,7 @@ function cliHTML() {
             return `<div class="row"><b>${nm(a)} e ${nm(b)}</b><span>${IC[v.k] || v.k} · ${relN(v)}${cortN(k, v)} · dal giorno ${v.d}</span></div>`;
           }).join('')
         : '<p class="note">Nessun legame per ora.</p>') +
+      clubHTML() +
       (() => {
         const P = Object.entries(st.petf || {}).filter(([, v]) => v >= 2);
         if (!P.length) return '';
