@@ -270,7 +270,7 @@ function regWeight(r) {
     const K = KEYS[r.key];
     if (!K || !K.ok() || keyBusy(r.key)) return 0;
   }
-  let w = (r.key ? 1.6 * ((KEYS[r.key].w && KEYS[r.key].w()) || 1) : 1) * tempoPeso(r); // chi è via non viene, chi abita lontano più di rado
+  let w = (r.key ? 1.6 * ((KEYS[r.key].w && KEYS[r.key].w()) || 1) : 1) * tempoPeso(r) * clubPeso(r); // chi è via non viene, chi abita lontano più di rado, nel giorno del club si viene
   if ((r.hn || 0) >= 3) {
     const d = hour() - r.hr;
     w *= 0.35 + 2.4 * Math.exp(-(d * d) / 3);

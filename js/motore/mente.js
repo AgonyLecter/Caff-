@@ -235,6 +235,7 @@ function menteArrivo(c, o) {
   mondoArrivo(c, r); // progetti personali
   gzLegge(c, r); // e magari legge il giornale del caffè
   tempoArrivo(c, r); // torna da un viaggio, ha un bambino, abita lontano...
+  clubArrivo(c, r); // il giorno del club, o ci pensa
 }
 // all'uscita: la visita diventa un ricordo (un caffè perfetto, un'attesa lunga) e sposta l'umore
 function menteCongedo(c, stelle) {

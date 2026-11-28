@@ -2,7 +2,7 @@
 // Prima prova la rete (così gli aggiornamenti arrivano subito), se non c'è usa la copia salvata.
 // A OGNI AGGIORNAMENTO PUBBLICATO va aumentata VERSIONE: la vecchia copia viene buttata, e chi sta giocando
 // in quel momento riceve la versione nuova da solo (js/motore/aggiorna.js legge questa riga).
-const VERSIONE = 'caffe-v14';
+const VERSIONE = 'caffe-v15';
 const FILE = [
   './',
   'index.html',
@@ -28,6 +28,7 @@ const FILE = [
   'js/dati/grammatica.js',
   'js/dati/social.js',
   'js/dati/tempo.js',
+  'js/dati/club.js',
   'js/motore/stato.js',
   'js/motore/citta.js',
   'js/motore/audio.js',
@@ -42,6 +43,7 @@ const FILE = [
   'js/motore/giornale.js',
   'js/motore/social.js',
   'js/motore/tempo.js',
+  'js/motore/club.js',
   'js/motore/regia.js',
   'js/motore/calendario.js',
   'js/motore/attivo.js',

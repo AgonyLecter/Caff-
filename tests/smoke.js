@@ -2523,6 +2523,84 @@ async function playMini(page, kind, itemId) {
     });
   }
 
+  console.log('Club e compagnie');
+  {
+    await page.evaluate(() => {
+      const C = window.__cafe,
+        st = C.st;
+      mondoOff = false;
+      C.people.forEach(p => (p.dead = true));
+      C.slots.forEach(sl => sl.seats.forEach(q => Object.assign(q, { occ: null, dirty: false, res: null })));
+      [
+        ['cla', 'Bice'],
+        ['clb', 'Ivo'],
+        ['clc', 'Tina'],
+        ['cld', 'Remo']
+      ].forEach(([id, n]) => st.regs.push({ id, n, look: C.CH.irene.l, type: 'normale', fav: 'caffe', v: 12, f: 6, tr: ['nerd'] }));
+      st.rel['cla|clb'] = { k: 'amici', lv: 1, d: 1 };
+      st.rel['clb|clc'] = { k: 'amici', lv: 1, d: 1 };
+      st.club = [];
+      for (let i = 0; i < 60 && !st.club.some(c => c.id === 'giochi'); i++) clubGiorno();
+      const cl = st.club.find(c => c.id === 'giochi');
+      window.__cl = cl;
+      if (!cl) return;
+      cl.riun = 3;
+      const F = st.regs.find(r => r.id === cl.f);
+      const q = C.slots[0].seats[0];
+      const c = C.newCust({ look: F.look, name: F.n, reg: F, type: 'normale' });
+      C.queue.splice(C.queue.indexOf(c), 1);
+      Object.assign(c, { state: 'sit', seat: q, x: q.x, y: q.y, sitT: 999, thinkT: 999, order: C.MENU[0], mood: 80 });
+      q.occ = c;
+      C.scenes.length = 0;
+      window.__chiede = clubChiede(c);
+    });
+    let sera = 0;
+    for (let i = 0; i < 300 && !sera; i++) {
+      if (await page.isVisible('.choice button')) await page.click('.choice button >> nth=0');
+      sera = await page.evaluate(() => (window.__cl && window.__cl.sera) || 0);
+      if (!sera) await sleep(80);
+    }
+    const cb = await page.evaluate(() => {
+      const st = window.__cafe.st,
+        cl = window.__cl;
+      if (!cl) return { err: 1 };
+      const d0 = st.day;
+      st.day = cl.sera;
+      clubGiorno();
+      const out = {
+        n: cl.m.length,
+        fondato: !!cl.f,
+        chiede: window.__chiede,
+        sera: !!cl.sera,
+        atm: clubAtm(),
+        peso: clubPeso(st.regs.find(r => r.id === cl.m[0]))
+      };
+      st.day = d0;
+      return out;
+    });
+    ok(cb.fondato && cb.n >= 3, `nasce da solo un club tra chi ha la stessa passione (${cb.n} membri)`);
+    ok(
+      cb.chiede && cb.sera && cb.atm === 5 && cb.peso > 1,
+      'il club ti chiede di ospitare una serata: il giorno dopo il locale si anima (+5 Atmosfera)'
+    );
+    await page.click('#hud button[data-p="cli"]');
+    await sleep(150);
+    await page.click('#tabs button:has-text("Legami")');
+    await sleep(150);
+    ok(/Club e compagnie/.test(await page.textContent('#pbody')), 'i club si vedono nel Diario, tra i legami');
+    await page.evaluate(() => {
+      closePanel();
+      const C = window.__cafe,
+        st = C.st;
+      mondoOff = true;
+      st.regs = st.regs.filter(r => !['cla', 'clb', 'clc', 'cld'].includes(r.id));
+      ['cla|clb', 'clb|clc'].forEach(k => delete st.rel[k]);
+      st.club = [];
+      C.people.forEach(p => (p.dead = true));
+      C.slots.forEach(sl => sl.seats.forEach(q => Object.assign(q, { occ: null, dirty: false, res: null })));
+    });
+  }
+
   console.log('Segreti e interazioni');
   await page.evaluate(() => {
     window.__cafe.speed = 1;

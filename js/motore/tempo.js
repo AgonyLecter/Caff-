@@ -10,6 +10,7 @@ const tFill = (t, o) =>
     .replace(/\{L\}/g, o.L || '')
     .replace(/\{B\}/g, o.B || '')
     .replace(/\{C\}/g, o.C || '')
+    .replace(/\{G\}/g, o.G || '')
     .replace(/\{n\}/g, String(o.n || ''));
 function traccia(k, o) {
   st.tracce = st.tracce || [];

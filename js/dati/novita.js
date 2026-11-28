@@ -65,6 +65,10 @@ const NOVITA = [
   {
     id: 'tempo',
     t: 'Il tempo passa anche per i tuoi clienti, cara: c’è chi si sposa, chi diventa genitore, chi parte e poi torna. E il locale se lo ricorda: le foto più belle finiscono al muro, e chi si siede sempre allo stesso tavolo un giorno ci trova il suo nome.'
+  },
+  {
+    id: 'club',
+    t: 'Sai che i tuoi clienti hanno cominciato a fondare dei club? Il gruppo di lettura, gli scacchi, il coro... Si ritrovano qui una volta a settimana. E se un giorno ti chiedono di ospitare una serata, digli di sì: ne vale la pena.'
   }
 ];
 

@@ -189,6 +189,7 @@ function perkAtm() {
   if (st.perks.alice) a += 4;
   if (st.perks.leo) a += 3;
   if (st.perks.corrado) a += 3;
+  a += clubAtm(); // la serata di un club
   return a;
 }
 function machAtm() {
